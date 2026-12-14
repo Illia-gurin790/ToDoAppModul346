@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function validCode(code) {
+      return code.matches('^[A-F0-9]{32}$');
+    }
+    match /lists/{code} {
+      allow get: if validCode(code);
+      allow list: if false;
+      allow create: if validCode(code)
+        && request.resource.data.keys().hasOnly(['name', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+
+      match /tasks/{taskId} {
+        allow read: if validCode(code);
+        allow create: if validCode(code)
+          && exists(/databases/$(database)/documents/lists/$(code))
+          && request.resource.data.keys().hasOnly(['text', 'completed', 'createdAt'])
+          && request.resource.data.keys().hasAll(['text', 'completed', 'createdAt'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 160
+          && request.resource.data.completed == false
+          && request.resource.data.createdAt == request.time;
+        allow update: if validCode(code)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['completed'])
+          && request.resource.data.completed is bool;
+        allow delete: if validCode(code);
+      }
+    }
+  }
+}
