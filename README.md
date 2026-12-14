@@ -2,6 +2,8 @@
 
 Together helps people manage tasks alone or with others. Create a list, add tasks, and share its code so someone on another device can see and update the same list. Vercel hosts the Next.js app; Cloud Firestore stores and synchronizes the lists without running your own database.
 
+For a step-by-step setup checklist, see [TASKS.md](./TASKS.md).
+
 ## Set up Firebase
 
 1. Create a Firebase project and register a web app in its project settings.
